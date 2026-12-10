@@ -1,0 +1,157 @@
+﻿using Raylib_cs;
+using System;
+
+
+//technically a helper, but important the clean up program.cs, which i may rename to main.
+public static class Engine
+{
+    public static ConfigSettings Config {  get; private set; } = new ConfigSettings();
+    public static AudioManager Audio { get; private set; } = new AudioManager();
+    public static VirtualScreen Screen { get; private set; } = null!;
+    public static GameCamera Camera { get; private set; } = null!;
+    public static Level Level { get; internal set; } = null!;
+    public static GameObject Player { get; set; } = null!;
+    public static Font Rakoon { get; private set; }
+
+    static string configPath = "assets/persistantData/konfig.json";
+
+    public static void Initialize(
+        string windowTitle,
+        int windowWidth, int windowHeight,
+        int virtualWidth, int virtualHeight,
+        string banksFolderPath,
+        string fontPath,
+        string portraitAtlasPath,
+        string configPath = "assets/persistantData/konfig.json"
+        )
+    {
+        try
+        {
+            Console.ForegroundColor = ConsoleColor.Green;
+            Console.Clear();
+        }
+        catch (IOException)
+        {
+
+        }
+
+        Engine.configPath = configPath;
+
+        //load the settings
+        Config = ConfigSettings.LoadOrDefault(configPath);
+
+        int w = Config.WindowWidth > 0 ? Config.WindowWidth : windowWidth;
+        int h = Config.WindowHeight > 0 ? Config.WindowHeight : windowHeight;
+
+        //create the window and start up raylib in general
+        ConfigFlags flags = ConfigFlags.ResizableWindow;
+        if (Config.VSync) flags |= ConfigFlags.VSyncHint;
+        Raylib.SetConfigFlags(flags);
+        Raylib.InitWindow(w, h, windowTitle);
+        Raylib.SetTargetFPS(Config.LimitFPS && Config.FpsCount > 0 ? Config.FpsCount : 0); //deltatime proofed
+
+        Raylib.SetExitKey(KeyboardKey.Null);
+
+        //initialize audio with the settings values and the banks path
+        Audio.Initialize(banksFolderPath);
+        Audio.SetMasterVolume(Config.MasterVolume);
+        Audio.SetMusicVolume(Config.MusicVolume);
+        Audio.SetSfxVolume(Config.SfxVolume);
+
+        //toggle fullscreen if needed
+        if (Config.StartFullScreen) Raylib.ToggleFullscreen();
+
+        //create the game screen/canvas
+        Screen = new VirtualScreen(virtualWidth, virtualHeight);
+
+        //load dialogue related assets and create the DM
+        Rakoon = Raylib.LoadFontEx(fontPath, 10, null, 0);
+        Texture2D atlas = Raylib.LoadTexture(portraitAtlasPath);
+        DialogueManager.Init(atlas);
+
+        Camera = new GameCamera(virtualWidth, virtualHeight);
+    }
+
+    public static void Update()
+    {
+        Audio.Update();
+        HandleInput();
+    }
+
+    static void HandleInput()
+    {
+        //make the game fullscreen if F11 is pressed
+        if (Raylib.IsKeyPressed(KeyboardKey.F11)) Raylib.ToggleFullscreen();
+
+        //toggle debug
+        if (Raylib.IsKeyPressed(KeyboardKey.F1)) DebugFlags.Enabled = !DebugFlags.Enabled;
+
+        //draw overlay?
+        if (DebugFlags.Enabled && Raylib.IsKeyPressed(KeyboardKey.F2)) DebugFlags.Overlay = !DebugFlags.Overlay;
+
+        //draw text?
+        if (DebugFlags.Enabled && Raylib.IsKeyPressed(KeyboardKey.F3)) DebugFlags.Text = !DebugFlags.Text;
+
+        //draw zones?
+        if (DebugFlags.Enabled && Raylib.IsKeyPressed(KeyboardKey.F4)) DebugFlags.CameraZones = !DebugFlags.CameraZones;
+
+        //draw layer 1?
+        if (DebugFlags.Enabled && Raylib.IsKeyPressed(KeyboardKey.One)) DebugFlags.DrawLayerOne = !DebugFlags.DrawLayerOne;
+
+        //draw layer 2?
+        if (DebugFlags.Enabled && Raylib.IsKeyPressed(KeyboardKey.Two)) DebugFlags.DrawLayerTwo = !DebugFlags.DrawLayerTwo;
+
+        //draw objects?
+        if (DebugFlags.Enabled && Raylib.IsKeyPressed(KeyboardKey.Three)) DebugFlags.DrawObjects = !DebugFlags.DrawObjects;
+
+        if (DebugFlags.Enabled && Raylib.IsKeyPressed(KeyboardKey.Zero)) DebugFlags.DrawBackground = !DebugFlags.DrawBackground;
+        if (DebugFlags.Enabled && Raylib.IsKeyPressed(KeyboardKey.F5))
+        {
+            if (Raylib.GetFPS() != 15)
+            {
+                Raylib.SetTargetFPS(15);
+            }
+            else
+            {
+                Raylib.SetTargetFPS(60);
+            }
+        }
+    }
+
+    public static void SaveConfig() => Config.Save(configPath);
+
+    public static void ShutDown()
+    {
+        Audio.ShutDown();
+        Screen.Unload();
+        Raylib.UnloadFont(Rakoon);
+        Raylib.CloseWindow();
+    }
+}
+
+public static class DebugFlags
+{
+    public static bool Enabled, Overlay, CameraZones, Text;
+    public static bool DrawLayerOne = true, DrawLayerTwo = true,
+        DrawObjects = true, DrawBackground = true;
+}
+
+public class EngineDebug
+{
+    public static void Log(string message)
+    {
+        try
+        {
+            Console.WriteLine($"[ENGINE LOG]: {message}");
+        }
+        catch (IOException)
+        {
+            System.Diagnostics.Debug.WriteLine(message);
+        }
+    }
+}
+
+public static class Layers
+{
+    public const uint Default = 1, Player = 2, Enemy = 4;
+}
