@@ -10,9 +10,9 @@ using System.Numerics;
 public class DialogueBox
 {
     public int X, Y, W, H;
-    public string[] Lines;
-    public float[] Speeds;
-    public int[] Portraits; //for a texture atlas.
+    public string[]? Lines;
+    public float[]? Speeds;
+    public int[]? Portraits; //for a texture atlas.
     public bool OpeningAnimation; //whether to player a "growing" animation on creation.
 }
 
@@ -86,7 +86,7 @@ public static class DialogueManager
          * TriggerNotice() doesnt support multiple lines and/or the typewriter effect, if those are needed, use this
          */
 
-        int w = tbtype == DialogueBoxType.DynamicNotice ? Engine.Screen.Width - 64 : Engine.Screen.Height - 16;
+        int w = tbtype == DialogueBoxType.DynamicNotice ? Engine.Screen.Width - 64 : Engine.Screen.Width - 16;
         int x = (Engine.Screen.Width - w) / 2;
         int y = tbtype == DialogueBoxType.TopRegular || tbtype == DialogueBoxType.DynamicNotice ? 24 : Engine.Screen.Height - height - 8;
 
@@ -145,10 +145,10 @@ public static class DialogueManager
         //setup
         wrappedLines.Clear();
         var box = Active!;
-        int textW = box.W - 8 - (box.Portraits[lineIndex] >= 0 ? PortraitSize + 6 : 0);
+        int textW = box.W - 8 - (box.Portraits![lineIndex] >= 0 ? PortraitSize + 6 : 0);
         string current = "";
 
-        foreach(var paragraph in box.Lines[lineIndex].Split("\n"))
+        foreach(var paragraph in box.Lines![lineIndex].Split("\n"))
         {
             foreach (var word in paragraph.Split(' '))
             {
@@ -193,7 +193,7 @@ public static class DialogueManager
 
         //setup
         int total = TotalChars();
-        float speed = Active.Speeds[lineIndex];
+        float speed = Active.Speeds![lineIndex];
 
         //typewriter effect
         if (!waitingOnPlayer)
@@ -248,7 +248,7 @@ public static class DialogueManager
                 waitingOnPlayer = true;
 
             }
-            else if (lineIndex < Active.Lines.Length - 1)
+            else if (lineIndex < Active.Lines!.Length - 1)
             {
                 StartLine(lineIndex + 1);
             }
@@ -267,7 +267,7 @@ public static class DialogueManager
                 waitingOnPlayer = true;
 
             }
-            else if (lineIndex < Active.Lines.Length - 1)
+            else if (lineIndex < Active.Lines!.Length - 1)
             {
                 //Raylib.WaitTime(0.036);
                 StartLine(lineIndex + 1);
@@ -315,7 +315,7 @@ public static class DialogueManager
 
         //set up values for the portrait and text drawing
         int textX = box.X + 4;
-        int portraitIndex = box.Portraits[lineIndex];
+        int portraitIndex = box.Portraits![lineIndex];
         if(portraitIndex >= 0)
         {
             int col = portraitIndex % portraitColumns;
@@ -340,6 +340,7 @@ public static class DialogueManager
         }
     }
 
+    //i fucking love stackoverflow
     static float EaseOutBack(float t)
     {
         float c1 = 1.70158f;

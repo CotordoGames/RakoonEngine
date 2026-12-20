@@ -33,7 +33,7 @@ public sealed class SpacialGrid
         {
             for (int cx = x0; cx <= x1; cx++)
             {
-                if (!cells.TryGetValue((cx, cy), out List<GameObject> list))
+                if (!cells.TryGetValue((cx, cy), out List<GameObject>? list))
                     cells[(cx, cy)] = list = new List<GameObject>();
                 
                 list.Add(o);
@@ -51,7 +51,7 @@ public sealed class SpacialGrid
         {
             for (int cx = x0; cx <= x1; cx++)
             {
-                if(cells.TryGetValue((cx, cy), out List<GameObject> list)) results.AddRange(list);
+                if(cells.TryGetValue((cx, cy), out List<GameObject>? list)) results.AddRange(list);
             }
         }
     }

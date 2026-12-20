@@ -237,7 +237,7 @@ public static class ObjectManager
         Rectangle wallProbeRight = new Rectangle(b.X + b.Width, b.Y, 1, b.Height);
 
         //local bools rather than refs because simpler
-        bool grounded = false, wallLeft = false, wallRight = false;
+        bool grounded = false;
         GameObject? ground = null, left = null, right = null;
 
         foreach(var solid in nearby)
@@ -426,7 +426,7 @@ public static class ObjectManager
             {
                 if (!b.Active || b == a) continue;
                 
-                if (Raylib.CheckCollisionRecs(aBox, b.BoundingBox) && !a.CurrentlyColliding.Contains(b))
+                if (Raylib.CheckCollisionRecs(aBox, b.BoundingBox) && !a.CurrentlyColliding!.Contains(b))
                 {
                     a.CurrentlyColliding.Add(b);
                 }

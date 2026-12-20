@@ -4,7 +4,8 @@
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-		<IsTrimmable>true</IsTrimmable>
+		<InvariantGlobalization>true</InvariantGlobalization>
+
 	</PropertyGroup>
 	<ItemGroup>
 		<PackageReference Include="Raylib-cs" Version="8.1.0" />

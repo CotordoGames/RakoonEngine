@@ -39,20 +39,20 @@ public class VirtualScreen
             int windowWidth = Raylib.GetScreenWidth();
             int windowHeight = Raylib.GetScreenHeight();
 
-            //see how big we can scale before the aspect ration doesnt work
-            //float scale = Math.Min((float)windowWidth / Width, (float)windowHeight / Height);
+        //see how big we can scale before the aspect ration doesnt work
+        //float scale = Math.Min((float)windowWidth / Width, (float)windowHeight / Height);
 
-            int scale = Math.Max(1,
-                (int)Math.Floor(
-                    Math.Min(
-                        (float)windowWidth / Width,
-                        (float)windowHeight / Height
-                    )
+        int scale = Math.Max(1,
+            (int)Math.Floor(
+                Math.Min(
+                    (float)windowWidth / Width,
+                    (float)windowHeight / Height
                 )
-            );
+            )
+        );
 
-            //update DestRect
-            DestRect = new Rectangle(
+        //update DestRect
+        DestRect = new Rectangle(
                     (windowWidth - (Width * scale)) * 0.5f,
                     (windowHeight - (Height * scale)) * 0.5f,
                     Width * scale,

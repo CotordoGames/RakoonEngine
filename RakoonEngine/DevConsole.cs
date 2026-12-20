@@ -1,9 +1,11 @@
-﻿using System;
+﻿using FMOD;
+using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
-using System.Text;
-using System.Numerics;
+using System.Diagnostics;
 using System.Globalization;
+using System.Numerics;
+using System.Text;
 using System.Text.Json;
 
 public static class DevConsole
@@ -18,7 +20,7 @@ public static class DevConsole
     {
 #if DEBUG
         if (Console.IsInputRedirected) return; //no interactive console
-        new Thread(ReadLoop) { IsBackground = true }.Start(); //wont block exit
+        new System.Threading.Thread(ReadLoop) { IsBackground = true }.Start(); //wont block exit
         Console.Write(Prompt);
 #endif
     }
@@ -70,7 +72,7 @@ public static class DevConsole
 
             case "spawn":
                 GameObject? obj = ObjectRegistry.Create(a[1]);
-                if(obj == null) { Console.WriteLine("Unkown Object, types are"); break; }
+                if(obj == null) { Console.WriteLine($"Unkown Object, types are {string.Join(", ", ObjectRegistry.Names)}"); break; }
 
                 obj.Position = new Vector2(
                         float.Parse(a[2], CultureInfo.InvariantCulture),
@@ -86,7 +88,7 @@ public static class DevConsole
             case "load":
             case "reload": //both are mostly the same :P
                 string path = a[0].ToLowerInvariant() == "reload"
-                    ? Engine.Level.Name
+                    ? RoomLoader.CurrentRoom
                     : Path.Combine("assets/levels", a[1]);
 
                 if(!File.Exists(Path.Combine(path, "meta.json"))) { Console.WriteLine("No such room"); break; }
@@ -118,6 +120,13 @@ public static class DevConsole
                     "  # .##  # .##  \n" +
                     "  #   #  #   #  \n"
                     );
+                break;
+
+            case "memory":
+                var p = Process.GetCurrentProcess();
+                Console.WriteLine($"managed {GC.GetTotalMemory(false) / 1048576f:F0} MB | " +
+                                  $"private {p.PrivateMemorySize64 / 1048576f:F0} MB | " +
+                                  $"working {p.WorkingSet64 / 1048576f:F0} MB");
                 break;
         }
     }

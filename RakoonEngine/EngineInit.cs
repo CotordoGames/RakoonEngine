@@ -124,6 +124,7 @@ public static class Engine
     {
         Audio.ShutDown();
         Screen.Unload();
+        AssetManager.UnloadAll();
         Raylib.UnloadFont(Rakoon);
         Raylib.CloseWindow();
     }
