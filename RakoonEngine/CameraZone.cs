@@ -14,7 +14,7 @@ public class CameraZone : GameObject
     public bool OneWayX;
     public int OneWayXDir = 1;
     public bool OneWayY;
-    public int OneWayYDir = 1;
+    public int OneWayYDir = 1; //ass
 
     public bool BorderX;
     public bool BorderY;
