@@ -22,13 +22,17 @@ public class MenuDrawable : Drawable
     public float Spacing;
     public float XStep;
     public int Selected = 0;
-    public string Cursor = "&";
+    public string Cursor = "& ";
+    bool outline;
+    Color outlineColor;
 
-    public MenuDrawable(List<MenuButton> buttons, float spacing, float xStep)
+    public MenuDrawable(List<MenuButton> buttons, float spacing, float xStep, bool outline, Color outlineColor)
     {
         Buttons = buttons;
         Spacing = spacing;
         XStep = xStep;
+        this.outline = outline;
+        this.outlineColor = outlineColor;
     }
 
     public override void Update(float deltaTime)
@@ -52,8 +56,20 @@ public class MenuDrawable : Drawable
             string text = Buttons[i].Label;
             if (i == Selected) text = $"{Cursor}{Buttons[i].Label}";
 
-            Vector2 p = new Vector2(position.X + XStep * i, position.Y + Spacing * i);
-            Raylib.DrawTextEx(Engine.Rakoon, text, Vector2.Round(p), 10f, 0f, tint);
+            Vector2 p = Selected == i ? new Vector2((position.X + XStep * i) - Raylib.MeasureTextEx(Engine.Rakoon, Cursor, 10f, 0f).X, position.Y + Spacing * i) : 
+                new Vector2((position.X + XStep * i), position.Y + Spacing * i);
+
+            Vector2 pos = Vector2.Round(p);
+
+            if (outline)
+            {
+                Raylib.DrawTextEx(Engine.Rakoon, text, new Vector2(pos.X - 1, pos.Y), 10f, 0f, outlineColor);
+                Raylib.DrawTextEx(Engine.Rakoon, text, new Vector2(pos.X + 1, pos.Y), 10f, 0f, outlineColor);
+                Raylib.DrawTextEx(Engine.Rakoon, text, new Vector2(pos.X, pos.Y + 1), 10f, 0f, outlineColor);
+                Raylib.DrawTextEx(Engine.Rakoon, text, new Vector2(pos.X, pos.Y - 1), 10f, 0f, outlineColor);
+            }
+
+            Raylib.DrawTextEx(Engine.Rakoon, text, pos, 10f, 0f, tint);
         }
     }
 }

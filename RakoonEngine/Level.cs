@@ -97,7 +97,7 @@ public class Level
                 GameObject? obj = ObjectRegistry.Create(name);
                 if(obj == null)
                 {
-                    EngineDebug.Log($"Warning: unrecognized object '{name}' in {objPath}, skipped.");
+                    EngineDebug.Log($"unrecognized object '{name}' in {objPath}, skipped.");
                     continue;
                 }
 

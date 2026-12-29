@@ -1,5 +1,6 @@
 ﻿using Raylib_cs;
 using System;
+using System.Numerics;
 
 
 //technically a helper, but important the clean up program.cs, which i may rename to main.
@@ -46,6 +47,7 @@ public static class Engine
         //create the window and start up raylib in general
         ConfigFlags flags = ConfigFlags.ResizableWindow;
         if (Config.VSync) flags |= ConfigFlags.VSyncHint;
+        Raylib.SetTraceLogLevel(TraceLogLevel.Warning);
         Raylib.SetConfigFlags(flags);
         Raylib.InitWindow(w, h, windowTitle);
         Raylib.SetTargetFPS(Config.LimitFPS && Config.FpsCount > 0 ? Config.FpsCount : 0); //deltatime proofed
@@ -76,6 +78,24 @@ public static class Engine
     {
         Audio.Update();
         HandleInput();
+        if(Raylib.IsWindowResized()) Screen.UpdateDimensions();
+    }
+
+    public static void Draw(Action drawGame, Action drawOverlay)
+    {
+        //low res shit
+        Raylib.BeginTextureMode(Screen.Target);
+        Raylib.ClearBackground(Color.Black);
+        drawGame();
+        Raylib.EndTextureMode();
+
+        //full res
+        Raylib.BeginDrawing();
+        Raylib.ClearBackground(Color.Black);
+        Raylib.DrawTexturePro(Screen.Target.Texture, Screen.SourceRect, Screen.DestRect, Vector2.Zero, 0f, Color.White);
+        drawOverlay();
+        Screenshot.DrawFeedback();
+        Raylib.EndDrawing();
     }
 
     static void HandleInput()
@@ -105,28 +125,10 @@ public static class Engine
         if (DebugFlags.Enabled && Raylib.IsKeyPressed(KeyboardKey.Three)) DebugFlags.DrawObjects = !DebugFlags.DrawObjects;
 
         if (DebugFlags.Enabled && Raylib.IsKeyPressed(KeyboardKey.Zero)) DebugFlags.DrawBackground = !DebugFlags.DrawBackground;
-        if (DebugFlags.Enabled && Raylib.IsKeyPressed(KeyboardKey.F5))
-        {
-            if (Raylib.GetFPS() != 15)
-            {
-                Raylib.SetTargetFPS(15);
-            }
-            else
-            {
-                Raylib.SetTargetFPS(60);
-            }
-        }
 
-        unsafe
-        {
-            if (Raylib.IsKeyPressed(KeyboardKey.F10))
-            {
-                Image image = Raylib.LoadImageFromTexture(Screen.Target.Texture);
-                Raylib.ImageFlipVertical(&image);
-                Raylib.ExportImage(image, "screenshot[scaled].png");
-                Raylib.UnloadImage(image);
-            }
-        }
+        if (Raylib.IsKeyPressed(KeyboardKey.F9)) Screenshot.OpenFolder();
+
+        if (Raylib.IsKeyPressed(KeyboardKey.F10)) Screenshot.Capture(Screen.Target.Texture);
     }
 
     public static void SaveConfig() => Config.Save(configPath);

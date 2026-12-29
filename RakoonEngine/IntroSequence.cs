@@ -22,7 +22,8 @@ public class IntroSequence
 
     public void Update(float dt)
     {
-        if (Done) return;
+        if (Done)
+        { return; }
 
         timer += dt;
 
