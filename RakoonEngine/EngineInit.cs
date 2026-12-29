@@ -116,6 +116,17 @@ public static class Engine
                 Raylib.SetTargetFPS(60);
             }
         }
+
+        unsafe
+        {
+            if (Raylib.IsKeyPressed(KeyboardKey.F10))
+            {
+                Image image = Raylib.LoadImageFromTexture(Screen.Target.Texture);
+                Raylib.ImageFlipVertical(&image);
+                Raylib.ExportImage(image, "screenshot[scaled].png");
+                Raylib.UnloadImage(image);
+            }
+        }
     }
 
     public static void SaveConfig() => Config.Save(configPath);
