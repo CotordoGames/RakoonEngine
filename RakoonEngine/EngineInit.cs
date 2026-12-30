@@ -52,6 +52,14 @@ public static class Engine
         Raylib.InitWindow(w, h, windowTitle);
         Raylib.SetTargetFPS(Config.LimitFPS && Config.FpsCount > 0 ? Config.FpsCount : 0); //deltatime proofed
 
+        unsafe
+        {
+            Image icon = Raylib.LoadImage("assets/icon.png");
+            Raylib.ImageFormat(&icon, PixelFormat.UncompressedR8G8B8A8);
+            Raylib.SetWindowIcon(icon);
+            Raylib.UnloadImage(icon);
+        }
+
         Raylib.SetExitKey(KeyboardKey.Null);
 
         //initialize audio with the settings values and the banks path
