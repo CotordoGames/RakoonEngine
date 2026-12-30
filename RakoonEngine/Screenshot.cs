@@ -6,7 +6,7 @@ public static class Screenshot
 {
     static readonly string Folder = Path.Combine(AppContext.BaseDirectory, "screenshots");
 
-    const float FlashTime = 0.15f, MessageTime = 2f;
+    const float FlashTime = 0.25f, MessageTime = 2f;
     static float flashLeft, messageLeft;
     static string message = "";
 

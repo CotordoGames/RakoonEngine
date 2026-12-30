@@ -169,7 +169,6 @@ public static class DialogueManager
             wrappedLines.Add(current);
             current = "";
         }
-        wrappedLines.Add(current);
     }
 
     static int TotalChars()
@@ -223,6 +222,8 @@ public static class DialogueManager
                     if (MakesSound(GetCharAt(i))) Engine.Audio.PlayOneShot("talk");
                     visibleChars++;
                 }
+
+                if (visibleChars >= total) waitingOnPlayer = true;
 
                 //while(charTimer >= speed && visibleChars < total)
                 //{
