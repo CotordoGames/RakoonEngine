@@ -23,6 +23,7 @@ public class MenuDrawable : Drawable
     public float XStep;
     public int Selected = 0;
     public string Cursor = "& ";
+    public int MaxVisible = 5;
     bool outline;
     Color outlineColor;
 
@@ -51,15 +52,21 @@ public class MenuDrawable : Drawable
 
     public override void Draw(Vector2 position, Vector2 size, Color tint)
     {
-        for(int i = 0; i < Buttons.Count; i++)
+        int first = Math.Clamp(Selected - MaxVisible / 2, 0, Math.Max(0, Buttons.Count - MaxVisible));
+
+        for(int i = first; i < Math.Min(Buttons.Count, first + MaxVisible); i++)
         {
+            int row = i - first;
             string text = Buttons[i].Label;
-            if (i == Selected) text = $"{Cursor}{Buttons[i].Label}";
+            float x = position.X + XStep * row;
 
-            Vector2 p = Selected == i ? new Vector2((position.X + XStep * i) - Raylib.MeasureTextEx(Engine.Rakoon, Cursor, 10f, 0f).X, position.Y + Spacing * i) : 
-                new Vector2((position.X + XStep * i), position.Y + Spacing * i);
+            if (i == Selected)
+            {
+                text = $"{Cursor}{text}";
+                x -= Raylib.MeasureTextEx(Engine.Rakoon, Cursor, 10f, 0f).X;
+            }
 
-            Vector2 pos = Vector2.Round(p);
+            Vector2 pos = Vector2.Round(new Vector2(x, position.Y + Spacing * row));
 
             if (outline)
             {
