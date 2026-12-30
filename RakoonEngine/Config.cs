@@ -86,7 +86,8 @@ public class ConfigSettings
         {
             MasterVolume = MasterVolume, MusicVolume = MusicVolume, SfxVolume = SfxVolume,
             StartFullScreen = StartFullScreen, YuriMode = YuriMode, VSync = VSync, FpsCount = FpsCount,
-            LimitFPS = LimitFPS, WindowWidth = WindowWidth, WindowHeight = WindowHeight
+            LimitFPS = LimitFPS, WindowWidth = WindowWidth, WindowHeight = WindowHeight,
+            Left = Left, Right = Right, Up = Up, Down = Down, Dash = Dash, Confirm = Confirm, Hurt = Hurt, Jump = Jump, Deny = Deny, Run = Run, Skip = Skip,
         };
 
         //File.WriteAllText(path, JsonSerializer.Serialize(meta, new JsonSerializerOptions { WriteIndented = true }));
