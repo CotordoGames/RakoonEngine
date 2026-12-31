@@ -7,7 +7,7 @@ using System.Numerics;
 public static class BackgroundRenderer
 {
     //draw the bgs
-    public static void Draw(Level level, List<Texture2D> textures, Rectangle cameraView, int screenW, int screenH)
+    public static void Draw(Room level, List<Texture2D> textures, Rectangle cameraView, int screenW, int screenH)
     {
         if (!DebugFlags.DrawBackground) return;
 

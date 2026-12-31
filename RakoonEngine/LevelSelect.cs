@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Numerics;
 using System.Text;
+using System.Text.Json;
 using Raylib_cs;
 
 public class LevelSelect
@@ -13,12 +14,14 @@ public class LevelSelect
     //rescan for levels on open
     public void Refresh()
     {
-        var buttons = Directory.GetDirectories("assets/levels")
-            .OrderBy(dir => dir)
-            .Select(dir => new MenuButton(Path.GetFileName(dir), () => RoomLoader.Load(dir)))
-            .ToList();
+        var buttons = new List<MenuButton>();
 
-        menu = new MenuDrawable(buttons, spacing: 12, xStep: 0, outline: false, outlineColor: Color.Black);
+        foreach(var level in Level.LoadAll())
+        {
+            string label = Progress.IsComplete(level.Id) ? $"{level.Name} (done)" : level.Name;
+            buttons.Add(new MenuButton(label, () => RoomLoader.Load(level.RoomPath(level.FirstRoom))));
+        }
+        menu = new MenuDrawable(buttons, spacing: 12, xStep: 1, outline: false, outlineColor: Color.Black);
         menu.MaxVisible = 12;
     }
 

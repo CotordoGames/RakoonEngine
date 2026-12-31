@@ -11,15 +11,18 @@ public static class RoomLoader
     public static string CurrentRoom = "";
     public static Tileset Tileset = null!;
     public static readonly List<Texture2D> Backgrounds = new();
-    public static event Action<Level>? RoomLoaded;
+    public static event Action<Room>? RoomLoaded;
 
     public static void Load(string folder, string? anchorId = null)
     {
+        string levelId = Path.GetFileName(Path.GetDirectoryName(folder))!;
+        if(Engine.Level?.Id != levelId) Engine.Level = Level.Load(levelId);
+
         ObjectManager.ClearWorld();
         ObjectManager.AddObject(Engine.Player);
 
         var level = LevelManager.LoadAndSpawn(folder);
-        Engine.Level = level;
+        Engine.Room = level;
         CurrentRoom = folder;
 
         if (Tileset != null) Raylib.UnloadTexture(Tileset.Texture);
@@ -38,9 +41,8 @@ public static class RoomLoader
 
         Engine.Player.Position = spawn;
         Engine.Player.Velocity = Vector2.Zero;
-        Engine.Camera.Position = spawn - new Vector2(0, Engine.Screen.Height / 2);
-        Engine.Camera.PersistantOffset = Vector2.Zero;
         Engine.Camera.SetLevelBounds(level.Width, level.Height, Tileset.TileSize);
+        Engine.Camera.SnapToTarget();
 
         RoomLoaded?.Invoke(level);
     }
@@ -58,7 +60,7 @@ public static class RoomLoader
 
             if(LevelManager.Fade >= 1.0f)
             {
-                Load(Path.Combine("assets/levels", LevelManager.PendingRoom!), LevelManager.PendingTargetDoorId);
+                Load(Engine.Level.RoomPath(LevelManager.PendingRoom!), LevelManager.PendingTargetDoorId);
                 LevelManager.PendingRoom = null;
                 LevelManager.FadingIn = true;
             }
@@ -77,7 +79,7 @@ public static class RoomLoader
         }
     }
 
-    static void LoadBackgrounds(Level level)
+    static void LoadBackgrounds(Room level)
     {
         foreach (var tex in Backgrounds) Raylib.UnloadTexture(tex);
         Backgrounds.Clear();

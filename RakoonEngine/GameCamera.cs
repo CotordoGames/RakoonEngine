@@ -39,51 +39,51 @@ public class GameCamera
     HashSet<CameraZone> activeZones = new HashSet<CameraZone>();
     public void Update(float deltaTime)
     {
-        //if theres nothing to follow, dont update
-        if(target == null)
-        {
-            return;
-        }
+        if (target == null) return;
 
-        //get the center of the target
-        Vector2 targetCenter = target.Position + target.Size / 2.0f;
+        Vector2 desired = GetDesiredPosition();
+        Position = new Vector2(
+            float.Lerp(Position.X, desired.X, Smoothing.X *  deltaTime * 60),
+            float.Lerp(Position.Y, desired.Y, Smoothing.Y * deltaTime * 60)
+            );
 
-        //where the camera wants to go
+        UpdateShake(deltaTime);
+    }
+
+    public void SnapToTarget()
+    {
+        if(target == null) return;
+
+        //leave al old CZs
+        foreach (var  zone in activeZones) zone.OnExit();
+        activeZones.Clear();
+        PersistantOffset = Vector2.Zero;
+
+        Position = GetDesiredPosition();
+    }
+
+    Vector2 GetDesiredPosition()
+    {
+        Vector2 targetCenter = target!.Position + target.Size / 2.0f;
         Vector2 desired = targetCenter - new Vector2(ViewWidth / 2.0f, ViewHeight / 2.0f) + PersistantOffset;
 
-        //add any zones whgich have become active to the list of zones we check
         var currentZones = new HashSet<CameraZone>();
         foreach(var zone in ObjectManager.CameraZones)
         {
-            if (zone.Active && Raylib.CheckCollisionPointRec(targetCenter, zone.BoundingBox))
-            {
+            if (zone.Active && Raylib.CheckCollisionPointRec(targetCenter, zone.BoundingBox)) 
                 currentZones.Add(zone);
-            }
         }
 
-        //check how we are interacting with the zones
         foreach (var zone in currentZones) if (!activeZones.Contains(zone)) zone.OnEnter(this);
         foreach (var zone in activeZones) if (!currentZones.Contains(zone)) zone.OnExit();
         activeZones = currentZones;
 
-        //apply the effects of any zones we interact with
-        foreach (var zone in activeZones)
-        {
-            zone.Apply(this, target, ref desired);
-        }
+        foreach (var zone in activeZones) zone.Apply(this, target, ref desired);
 
-        //make sure the camera never leaves the bounds of the level
-        float maxX = Math.Max(0, levelPixelWidth - ViewWidth);
-        float maxY = Math.Max(0, levelPixelHeight - ViewHeight);
-        desired.X = Math.Clamp(desired.X, 0, maxX);
-        desired.Y = Math.Clamp(desired.Y, 0, maxY);
+        desired.X = Math.Clamp(desired.X, 0, Math.Max(0, levelPixelWidth - ViewWidth));
+        desired.Y = Math.Clamp(desired.Y, 0, Math.Max(0, levelPixelHeight - ViewHeight));
 
-        //update the position
-        Position = new Vector2(
-            float.Lerp(Position.X, desired.X, Smoothing.X * deltaTime * 60),
-            float.Lerp(Position.Y, desired.Y, Smoothing.Y * deltaTime * 60));
-
-        UpdateShake(deltaTime);
+        return desired;
     }
 
     float ambientIntensity, ambientSpeed;

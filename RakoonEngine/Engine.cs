@@ -10,7 +10,8 @@ public static class Engine
     public static AudioManager Audio { get; private set; } = new AudioManager();
     public static VirtualScreen Screen { get; private set; } = null!;
     public static GameCamera Camera { get; private set; } = null!;
-    public static Level Level { get; internal set; } = null!;
+    public static Room Room { get; internal set; } = null!;
+    public static Level Level {  get; internal set; } = null!;
     public static GameObject Player { get; set; } = null!;
     public static Font Rakoon { get; private set; }
 
