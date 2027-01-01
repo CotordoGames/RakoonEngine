@@ -19,48 +19,31 @@ public static class BackgroundRenderer
             var tex = textures[i];
             
 
-            //offsets in world space
-            float offsetX = cameraView.X * speed;
-            float offsetY = cameraView.Y * speed;
+            //where the bg sits on screen
+            float originX = MathF.Round(offset.X - cameraView.X * speed);
+            float originY = MathF.Round(offset.Y - cameraView.Y * speed);
 
             //whether it should tile
             bool tileX = tex.Width < screenW;
             bool tileY = tex.Height < screenH;
 
-            if (tileX)
+            if (tex.Width < screenW)
             {
-                //start at the right place
-                float startX = -Mod(offsetX, tex.Width);
-                for(float x = startX; x < screenW; x += tex.Width)
-                {
-                    //fill up the screen and keep going
-                    DrawColumn(tex, x + offset.X, offsetY - offset.Y, tileY, screenH);
-                }
-            }
-            else
-            {
-                //just fill up the screen
-                DrawColumn(tex, -offsetX + offset.X, offsetY - offset.Y, tileY, screenH);
-            }
+                for (float x = -Mod(-originX, tex.Width); x < screenW; x += tex.Width)
+                    DrawColumn(tex, x, originY, screenH);
+            } //tile sideways
+            else DrawColumn(tex, originX, originY, screenH);
         }
     }
 
-    static void DrawColumn(Texture2D tex, float x, float offsetY, bool tileY, int screenH)
+    static void DrawColumn(Texture2D tex, float x, float originY, int screenH)
     {
-        if (tileY)
+        if(tex.Height < screenH)
         {
-            //set it to the beginning point in world space
-            float startY = -Mod(offsetY, tex.Height);
-
-            for(float y = startY; y < screenH; y += tex.Height)
-            {
-                Raylib.DrawTextureV(tex, Vector2.Round(new Vector2(x, y)), Color.White);
-            }
-        }
-        else
-        {
-            Raylib.DrawTextureV(tex, Vector2.Round(new Vector2(x, -offsetY)), Color.White);
-        }
+            for (float y = -Mod(-originY, tex.Height); y < screenH; y += tex.Height)
+                Raylib.DrawTextureV(tex, new Vector2(x, y), Color.White);
+        } //tile down
+        else Raylib.DrawTextureV(tex, new Vector2(x, originY), Color.White);
     }
 
     static float Mod(float a, float b) => ((a % b) + b) % b;

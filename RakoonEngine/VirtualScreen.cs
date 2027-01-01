@@ -53,8 +53,8 @@ public class VirtualScreen
 
         //update DestRect
         DestRect = new Rectangle(
-                    (windowWidth - (Width * scale)) * 0.5f,
-                    (windowHeight - (Height * scale)) * 0.5f,
+                    MathF.Floor((windowWidth - (Width * scale)) * 0.5f),
+                    MathF.Floor((windowHeight - (Height * scale)) * 0.5f),
                     Width * scale,
                     Height * scale
                 );

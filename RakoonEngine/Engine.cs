@@ -68,7 +68,7 @@ public static class Engine
         Audio.SetSfxVolume(Config.SfxVolume);
 
         //toggle fullscreen if needed
-        if (Config.StartFullScreen) Raylib.ToggleFullscreen();
+        if (Config.StartFullScreen) Raylib.ToggleBorderlessWindowed();
 
         //create the game screen/canvas
         Screen = new VirtualScreen(virtualWidth, virtualHeight);
@@ -108,7 +108,7 @@ public static class Engine
     static void HandleInput()
     {
         //make the game fullscreen if F11 is pressed
-        if (Raylib.IsKeyPressed(KeyboardKey.F11)) Raylib.ToggleFullscreen();
+        if (Raylib.IsKeyPressed(KeyboardKey.F11)) Raylib.ToggleBorderlessWindowed();
 
         //toggle debug
         if (Raylib.IsKeyPressed(KeyboardKey.F1)) DebugFlags.Enabled = !DebugFlags.Enabled;
