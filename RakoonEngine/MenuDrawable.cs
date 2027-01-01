@@ -26,14 +26,16 @@ public class MenuDrawable : Drawable
     public int MaxVisible = 5;
     bool outline;
     Color outlineColor;
+    string move;
 
-    public MenuDrawable(List<MenuButton> buttons, float spacing, float xStep, bool outline, Color outlineColor)
+    public MenuDrawable(List<MenuButton> buttons, float spacing, float xStep, bool outline, Color outlineColor, string move = "cursor_move")
     {
         Buttons = buttons;
         Spacing = spacing;
         XStep = xStep;
         this.outline = outline;
         this.outlineColor = outlineColor;
+        this.move = move;
     }
 
     public override void Update(float deltaTime)
@@ -41,10 +43,16 @@ public class MenuDrawable : Drawable
         if (Buttons.Count == 0) return;
 
         if (Raylib.IsKeyPressed(Engine.Config.Down))
+        {
+            Engine.Audio.PlayOneShot(move);
             Selected = (Selected + 1) % Buttons.Count;
+        }
 
-        if(Raylib.IsKeyPressed(Engine.Config.Up))
+        if (Raylib.IsKeyPressed(Engine.Config.Up))
+        {
+            Engine.Audio.PlayOneShot(move);
             Selected = (Selected - 1 + Buttons.Count) % Buttons.Count;
+        }
 
         if (Raylib.IsKeyPressed(Engine.Config.Confirm))
             Buttons[Selected].OnPress?.Invoke();

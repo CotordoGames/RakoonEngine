@@ -30,6 +30,16 @@ public static class Progress
 
     public static bool IsComplete(string levelId) => data.Completed.Contains(levelId);
 
+    public static bool HasSave => File.Exists(SavePath);
+
+    public static void Reset()
+    {
+        data = new();
+        File.Delete(SavePath);
+        Directory.CreateDirectory(Folder);
+        File.WriteAllText(SavePath, JsonSerializer.Serialize(data, AppJsonContext.Default.SaveData));
+    }
+
     public static void Complete(string levelId)
     {
         if (!data.Completed.Add(levelId)) return;
