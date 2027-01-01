@@ -15,7 +15,8 @@ public static class Engine
     public static GameObject Player { get; set; } = null!;
     public static Font Rakoon { get; private set; }
 
-    static string configPath = "assets/persistantData/konfig.json";
+    static readonly string configPath = UserData.PathTo("konfig.json");
+    const string defaultConfigPath = "assets/persistantData/konfig.json";
 
     public static void Initialize(
         string windowTitle,
@@ -23,8 +24,7 @@ public static class Engine
         int virtualWidth, int virtualHeight,
         string banksFolderPath,
         string fontPath,
-        string portraitAtlasPath,
-        string configPath = "assets/persistantData/konfig.json"
+        string portraitAtlasPath
         )
     {
         try
@@ -37,10 +37,8 @@ public static class Engine
 
         }
 
-        Engine.configPath = configPath;
-
         //load the settings
-        Config = ConfigSettings.LoadOrDefault(configPath);
+        Config = ConfigSettings.LoadOrDefault(File.Exists(configPath) ? configPath : defaultConfigPath);
 
         int w = Config.WindowWidth > 0 ? Config.WindowWidth : windowWidth;
         int h = Config.WindowHeight > 0 ? Config.WindowHeight : windowHeight;

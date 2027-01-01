@@ -16,6 +16,7 @@ public static class RoomLoader
     public static void Load(string folder, string? anchorId = null)
     {
         string levelId = Path.GetFileName(Path.GetDirectoryName(folder))!;
+        bool newLevel = Engine.Level?.Id != levelId;
         if(Engine.Level?.Id != levelId) Engine.Level = Level.Load(levelId);
 
         ObjectManager.ClearWorld();
@@ -43,6 +44,9 @@ public static class RoomLoader
         Engine.Player.Velocity = Vector2.Zero;
         Engine.Camera.SetLevelBounds(level.Width, level.Height, Tileset.TileSize);
         Engine.Camera.SnapToTarget();
+
+        bool firstRoom = Path.GetFileName(folder) == Engine.Level.FirstRoom;
+        if (firstRoom && (newLevel || !LevelManager.Transitioning)) TitleCard.Show(Engine.Level);
 
         RoomLoaded?.Invoke(level);
     }

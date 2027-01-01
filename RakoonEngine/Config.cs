@@ -94,6 +94,7 @@ public class ConfigSettings
 
         string json = JsonSerializer.Serialize(meta, AppJsonContext.Default.ConfigMeta);
 
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllText(path, json);
     }
 }

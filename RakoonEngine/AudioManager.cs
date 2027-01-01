@@ -63,6 +63,18 @@ public class AudioManager
     }
 
     /// <summary>
+    /// preloads a sound effect so it doesnt need to be loaded into memory on first use. good for when the game is played via CD
+    /// </summary>
+    /// <param name="sfxName"></param>
+    public void PreloadSfx(string sfxName)
+    {
+        string fullPath = $"event:/SFX/{sfxName}";
+
+        studioSystem.getEvent(fullPath, out EventDescription eventDesc).CheckResult();
+        eventDesc.loadSampleData().CheckResult();
+    }
+
+    /// <summary>
     /// plays BGM base on an FMOD event path
     /// </summary>
     /// <param name="eventName"> the name of the event to play</param>

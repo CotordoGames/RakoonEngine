@@ -4,7 +4,7 @@ using System.Numerics;
 
 public static class Screenshot
 {
-    static readonly string Folder = Path.Combine(AppContext.BaseDirectory, "screenshots");
+    static readonly string Folder = UserData.PathTo("screenshots");
 
     const float FlashTime = 0.25f, MessageTime = 2f;
     static float flashLeft, messageLeft;
