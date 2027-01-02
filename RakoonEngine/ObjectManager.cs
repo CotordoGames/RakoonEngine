@@ -105,7 +105,7 @@ public static class ObjectManager
         }
     }
 
-    //deletes all objects, great for switching a scene
+    //deletes all objects, great for switching a scene(forshadowing is a literary de-)
     public static void ClearWorld()
     {
         AllObjects.Clear();
@@ -116,6 +116,14 @@ public static class ObjectManager
         DynamicSolids.Clear();
         staticGrid.Clear();
         frameGrid.Clear();
+    }
+
+    //this is really game specific, and shouldnt be a part of the engine at ALL, but as the quite goes, "if it works. just don't touch it."
+    static bool PassesThrough(GameObject e, Rectangle semi)
+    {
+        if(e.ClimbingOn == null) return false;
+        Rectangle l = e.ClimbingOn.BoundingBox;
+        return l.Y + l.Height > semi.Y + 1;
     }
 
     static void Step(GameObject entity, float MoveX, float MoveY)
@@ -179,6 +187,8 @@ public static class ObjectManager
                 if(!semi.Active) continue;
 
                 Rectangle sb = semi.BoundingBox;
+
+                if (PassesThrough(entity, sb)) continue;
 
                 float prevBottom = boxY.Y + boxY.Height - MoveY;
 
@@ -263,6 +273,7 @@ public static class ObjectManager
             foreach(var semi in SemiSolids)
             {
                 if(!semi.Active) continue;
+                if(PassesThrough(entity, semi.BoundingBox)) continue;
 
                 if(Raylib.CheckCollisionRecs(groundProbe, semi.BoundingBox) && groundProbe.Y + groundProbe.Height > semi.BoundingBox.Y)
                 {
@@ -482,6 +493,8 @@ public static class ObjectManager
         //loop over the rectangles only once and keep them separate from the text so raylib can batch them
         for (int i = 0; i < debugVisible.Count; i++)
         {
+            if (!DebugFlags.DrawCollisions) break;
+
             var obj = debugVisible[i];
 
             //collider rect in world space rounded to whole pixels
@@ -506,8 +519,12 @@ public static class ObjectManager
                             obj.PointTouching[p] ? Color.Red : Color.Green);
             }
         }
-        
-        DrawGrid2D(64, 64, cameraView, 0.25f);
+
+        if (DebugFlags.DrawGrid)
+        {
+            DrawGrid2D(8, 8, cameraView, LineThick * 0.5f, new Color(128, 128, 128, 96));
+            DrawGrid2D(64, 64, cameraView, LineThick * 0.5f, new Color(255, 255, 255, 128));
+        }
 
         //second loop-- only text labels
         if (DebugFlags.Text)
@@ -580,7 +597,7 @@ public static class ObjectManager
             && (entity.BlockedBy & solid.Layer) != 0;
     }
 
-    public static void DrawGrid2D(float w, float h, Rectangle cameraView, float lineThick)
+    public static void DrawGrid2D(float w, float h, Rectangle cameraView, float lineThick, Color color)
     {
         if (w <= 0.0f || h <= 0.0f) return;
         
@@ -599,7 +616,7 @@ public static class ObjectManager
                 new Vector2(x, cameraView.Y),
                 new Vector2(x, bottom),
                 lineThick,
-                Color.LightGray
+                color
                 );
         }
 
@@ -610,7 +627,7 @@ public static class ObjectManager
                 new Vector2(cameraView.X, y),
                 new Vector2(right, y),
                 lineThick,
-                Color.LightGray
+                color
             );
         }
         

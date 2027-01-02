@@ -24,6 +24,7 @@ public abstract class GameObject
     public List<GameObject>? CurrentlyColliding = new List<GameObject>();
     public List<Component>? Components = new List<Component>();
     public int DrawOrder = 0;
+    public GameObject? ClimbingOn;
 
     //mainly for the player
     public CollisionPoint[]? Points;

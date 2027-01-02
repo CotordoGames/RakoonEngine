@@ -49,6 +49,8 @@ public static class RoomLoader
         if (firstRoom && (newLevel || !LevelManager.Transitioning)) TitleCard.Show(Engine.Level);
 
         RoomLoaded?.Invoke(level);
+
+        GC.Collect(); //clean slate, prevents a cleanup during gameplay, in other words, dont screw up the player :)
     }
 
     const float FadeSpeed = 5.0f;
@@ -56,11 +58,12 @@ public static class RoomLoader
     public static void UpdateTransition(float dt)
     {
         if(!LevelManager.Transitioning) return;
+        dt = MathF.Min(dt, 1f / 30f);
 
         if (!LevelManager.FadingIn)
         {
             Engine.Player.CanMove = false;
-            LevelManager.Fade += FadeSpeed * dt;
+            LevelManager.Fade = MathF.Min(1f, LevelManager.Fade + FadeSpeed * dt);
 
             if(LevelManager.Fade >= 1.0f)
             {

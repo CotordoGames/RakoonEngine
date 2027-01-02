@@ -68,7 +68,7 @@ public static class Engine
         Audio.SetSfxVolume(Config.SfxVolume);
 
         //toggle fullscreen if needed
-        if (Config.StartFullScreen) Raylib.ToggleBorderlessWindowed();
+        if (Config.StartFullScreen) Raylib.ToggleFullscreen();
 
         //create the game screen/canvas
         Screen = new VirtualScreen(virtualWidth, virtualHeight);
@@ -108,7 +108,7 @@ public static class Engine
     static void HandleInput()
     {
         //make the game fullscreen if F11 is pressed
-        if (Raylib.IsKeyPressed(KeyboardKey.F11)) Raylib.ToggleBorderlessWindowed();
+        if (Raylib.IsKeyPressed(KeyboardKey.F11)) Raylib.ToggleFullscreen();
 
         //toggle debug
         if (Raylib.IsKeyPressed(KeyboardKey.F1)) DebugFlags.Enabled = !DebugFlags.Enabled;
@@ -127,6 +127,12 @@ public static class Engine
 
         //draw layer 2?
         if (DebugFlags.Enabled && Raylib.IsKeyPressed(KeyboardKey.Two)) DebugFlags.DrawLayerTwo = !DebugFlags.DrawLayerTwo;
+
+        //draw grid?
+        if(DebugFlags.Enabled && Raylib.IsKeyPressed(KeyboardKey.F5)) DebugFlags.DrawGrid = !DebugFlags.DrawGrid;
+
+        //draw collisions?
+        if (DebugFlags.Enabled && Raylib.IsKeyPressed(KeyboardKey.F6)) DebugFlags.DrawCollisions = !DebugFlags.DrawCollisions;
 
         //draw objects?
         if (DebugFlags.Enabled && Raylib.IsKeyPressed(KeyboardKey.Three)) DebugFlags.DrawObjects = !DebugFlags.DrawObjects;
@@ -152,9 +158,9 @@ public static class Engine
 
 public static class DebugFlags
 {
-    public static bool Enabled, Overlay, CameraZones, Text;
+    public static bool Enabled, Overlay, CameraZones, Text, DrawGrid;
     public static bool DrawLayerOne = true, DrawLayerTwo = true,
-        DrawObjects = true, DrawBackground = true;
+        DrawObjects = true, DrawBackground = true, DrawCollisions = true;
 }
 
 public class EngineDebug

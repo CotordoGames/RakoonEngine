@@ -11,6 +11,7 @@ public class AnimatedSprite2D : Drawable
     public int FrameWidth;
     public int FrameHeight;
     public int Columns;
+    public bool Paused;
 
     //dictionary and more vars
     readonly Dictionary<string, Animation> animations = new();
@@ -52,7 +53,7 @@ public class AnimatedSprite2D : Drawable
     public override void Update(float deltaTime)
     {
         //if there is no current sprite, skip drawing alltogether
-        if (current == null || !playing) return;
+        if (current == null || !playing || Paused) return;
 
         //update the animations frame depending
         frameTimer += deltaTime;
