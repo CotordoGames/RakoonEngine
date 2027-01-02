@@ -81,6 +81,24 @@ public static class Engine
         Camera = new GameCamera(virtualWidth, virtualHeight);
     }
 
+    public static void DrawNotice(string text, int slot = 0, float alpha = 1f)
+    {
+        float size = 10 * Math.Max(1, Raylib.GetScreenHeight() / 360); //make sure the font is at a whole size
+        float spacing = size / 10;
+
+        Vector2 dim = Raylib.MeasureTextEx(Rakoon, text, size, spacing);
+        Vector2 pos = new Vector2(
+            MathF.Floor((Raylib.GetScreenWidth() - dim.X) / 2),
+            MathF.Floor(Raylib.GetScreenHeight() - dim.Y * 2 - slot * (dim.Y + 14))
+            );
+
+        Raylib.DrawRectangleRec(
+            new Rectangle(pos.X - 6, pos.Y - 4, dim.X + 12, dim.Y + 8),
+            Raylib.Fade(Color.Black, 0.63f * alpha)
+            );
+        Raylib.DrawTextEx(Rakoon, text, pos, size, spacing, Raylib.Fade(Color.White, alpha));
+    }
+
     public static void Update()
     {
         Audio.Update();
@@ -101,12 +119,27 @@ public static class Engine
         Raylib.ClearBackground(Color.Black);
         Raylib.DrawTexturePro(Screen.Target.Texture, Screen.SourceRect, Screen.DestRect, Vector2.Zero, 0f, Color.White);
         drawOverlay();
+
+        if (gameMuted) DrawNotice("Game muted, press M to unmute.", slot: 1);
+
         Screenshot.DrawFeedback();
         Raylib.EndDrawing();
     }
 
+    static bool gameMuted = false;
+    static bool ducked = false;
+
+    //set from pause menu
+    public static bool Ducked
+    {
+        set { ducked = value; ApplyVolume(); }
+    }
+
+    static void ApplyVolume() =>
+        Audio.SetMasterVolume(gameMuted ? 0f : Config.MasterVolume * (ducked ? 0.2f : 1f));
     static void HandleInput()
     {
+
         //make the game fullscreen if F11 is pressed
         if (Raylib.IsKeyPressed(KeyboardKey.F11)) Raylib.ToggleFullscreen();
 
@@ -142,6 +175,7 @@ public static class Engine
         if (Raylib.IsKeyPressed(KeyboardKey.F9)) Screenshot.OpenFolder();
 
         if (Raylib.IsKeyPressed(KeyboardKey.F10)) Screenshot.Capture(Screen.Target.Texture);
+        if (Raylib.IsKeyPressed(KeyboardKey.M)) { gameMuted = !gameMuted; ApplyVolume(); }
     }
 
     public static void SaveConfig() => Config.Save(configPath);

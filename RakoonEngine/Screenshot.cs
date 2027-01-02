@@ -53,11 +53,7 @@ public static class Screenshot
 
         if(messageLeft > 0)
         {
-            float alpha = Math.Min(messageLeft / 0.5f, 1f);
-            Vector2 pos = new Vector2(16, Raylib.GetScreenHeight() - 46);
-
-            Raylib.DrawTextEx(Engine.Rakoon, message, pos + new Vector2(3, 3), 30, 1, Raylib.Fade(Color.Black, alpha));
-            Raylib.DrawTextEx(Engine.Rakoon, message, pos, 30, 1, Raylib.Fade(Color.White, alpha));
+            Engine.DrawNotice(message, alpha: Math.Min(messageLeft / 0.5f, 1f));
             messageLeft -= dt;
         }
     }

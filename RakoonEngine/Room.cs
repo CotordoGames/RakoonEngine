@@ -44,6 +44,7 @@ public class Room
             ?? throw new InvalidDataException($"{FolderPath}/meta.json failed to parse.");
 
         //set the level properties according to the JSON
+        #region setting all values
         level.Name = meta.Name;
         level.Author = meta.Author;
         level.Version = meta.Version;
@@ -55,6 +56,7 @@ public class Room
         level.Tileset = meta.Tileset;
         level.SpawnPoint = meta.SpawnPoint;
         level.BGOffsets = meta.BGOffsets;
+        #endregion
 
         //load the raw level data
         byte[] raw = File.ReadAllBytes(Path.Combine(FolderPath, "level.rl"));
@@ -85,8 +87,9 @@ public class Room
             //parse the file and load it into objDoc
             using var objDoc = JsonDocument.Parse(File.ReadAllText(objPath));
 
+            #region object spawn loop
             //for each object in the doc
-            foreach(var entry in objDoc.RootElement.EnumerateArray())
+            foreach (var entry in objDoc.RootElement.EnumerateArray())
             {
                 //store the values of the object for use
                 string name = entry.GetProperty("name").GetString() ?? "";
@@ -107,6 +110,7 @@ public class Room
                 level.LevelObjects.Add(obj);
 
             }
+            #endregion
         }
 
         Raylib.SetWindowTitle($"Autumn the Rakoon -- {level.Name} by {level.Author}");
@@ -183,8 +187,9 @@ public static class LevelRenderer
         int endX = Math.Min(level.Width - 1, (int)(cameraView.X + cameraView.Width) / tileset.TileSize);
         int endY = Math.Min(level.Height - 1, (int)(cameraView.Y + cameraView.Height) / tileset.TileSize);
 
+        #region draw loop
         //loop through visible tiles and draw them
-        for(int y = startY; y <= endY; y++)
+        for (int y = startY; y <= endY; y++)
         {
             for (int x = startX; x <= endX; x++)
             {
@@ -206,6 +211,7 @@ public static class LevelRenderer
                 Raylib.DrawTexturePro(tileset.Texture, src, dest, Vector2.Zero, 0f, Color.White);
             }
         }
+        #endregion
     }
 }
 

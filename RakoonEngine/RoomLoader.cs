@@ -60,6 +60,7 @@ public static class RoomLoader
         if(!LevelManager.Transitioning) return;
         dt = MathF.Min(dt, 1f / 30f);
 
+        #region fading in/out logic
         if (!LevelManager.FadingIn)
         {
             Engine.Player.CanMove = false;
@@ -84,6 +85,7 @@ public static class RoomLoader
                 LevelManager.CanEnterDoor = true;
             }
         }
+        #endregion
     }
 
     static void LoadBackgrounds(Room level)
